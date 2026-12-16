@@ -1,0 +1,28 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: marginpact
+      POSTGRES_PASSWORD: marginpact_dev_password
+      POSTGRES_DB: marginpact
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./schema/postgres_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      MARGINPACT_AI_PROVIDER: offline_deterministic
+      MARGINPACT_DB_PATH: /data/marginpact_local.db
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - redis

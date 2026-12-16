@@ -1,0 +1,14 @@
+name: MarginPact CI
+on: [push, pull_request]
+jobs:
+  backend-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r backend/requirements.txt
+      - run: python3 -m unittest discover -s backend/tests -v
+      - run: python3 demo/run_demo.py
+      - run: python3 benchmarks/run_benchmarks.py
